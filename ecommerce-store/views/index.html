@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NOVA — Premium Store</title>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="brand">NOVA</a>
+    <div class="nav-search">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput" placeholder="Search products, brands…" autocomplete="off"/>
+        <button class="search-clear" onclick="clearSearch()">✕</button>
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="index.html" class="active">Shop</a>
+        <a href="login.html">Account</a>
+      </div>
+      <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      <button class="cart-btn" onclick="window.location='cart.html'">
+        ⊹ Cart <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-text">
+      <p class="hero-sub">New Collection — 2026</p>
+      <h1 class="hero-title">Objects<br/><em>Worth Keeping</em></h1>
+      <p class="hero-desc">Curated goods for the discerning mind. Free shipping over $100.</p>
+    </div>
+    <div class="deco-ring"></div>
+    <div class="deco-dot"></div>
+  </header>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="filter-group">
+      <span class="filter-label">Category:</span>
+      <button class="filter-btn active" data-cat="all">All</button>
+      <button class="filter-btn" data-cat="electronics">Electronics</button>
+      <button class="filter-btn" data-cat="home">Home</button>
+      <button class="filter-btn" data-cat="apparel">Apparel</button>
+      <button class="filter-btn" data-cat="books">Books</button>
+    </div>
+    <div class="toolbar-right">
+      <div class="price-range">
+        <span>Price:</span>
+        <input type="range" id="priceRange" min="0" max="300" value="300" step="5" oninput="onPriceChange(this.value)"/>
+        <span id="priceLabel">≤ $300</span>
+      </div>
+      <div class="rating-filter">
+        <select id="ratingFilter" onchange="onRatingChange(this.value)">
+          <option value="0">All Ratings</option>
+          <option value="4">4★ & up</option>
+          <option value="4.5">4.5★ & up</option>
+        </select>
+      </div>
+      <select id="sortSelect" onchange="onSortChange(this.value)">
+        <option value="default">Sort: Default</option>
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+        <option value="rating">Top Rated</option>
+        <option value="popular">Most Popular</option>
+        <option value="newest">Newest</option>
+      </select>
+      <span id="resultCount">24 products</span>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <main class="products-grid" id="productsGrid"></main>
+
+  <!-- LOAD MORE -->
+  <div class="load-more-wrap">
+    <button id="loadMoreBtn" onclick="loadMore()"></button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <footer class="footer">
+    <span class="footer-brand">NOVA</span>
+    <p>© 2026 NOVA Store. Crafted with intention.</p>
+    <div class="footer-links">
+      <a href="#">About</a>
+      <a href="#">Privacy</a>
+      <a href="#">Returns</a>
+    </div>
+  </footer>
+
+  <script src="../public/js/app.js"></script>
+  <script>
+    // Category filter
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilters.category = btn.dataset.cat;
+        renderPage();
+      });
+    });
+
+    function onPriceChange(val) {
+      currentFilters.maxPrice = Number(val);
+      document.getElementById('priceLabel').textContent = val >= 300 ? 'Any price' : `≤ $${val}`;
+      renderPage();
+    }
+
+    function onRatingChange(val) {
+      currentFilters.minRating = Number(val);
+      renderPage();
+    }
+
+    function onSortChange(val) {
+      currentFilters.sort = val;
+      renderPage();
+    }
+
+    // Init
+    renderPage();
+  </script>
+</body>
+</html>

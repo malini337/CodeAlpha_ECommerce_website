@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NOVA — Sign In</title>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+  <nav class="navbar">
+    <a href="index.html" class="brand">NOVA</a>
+    <div class="nav-right">
+      <div class="nav-links"><a href="index.html">Shop</a></div>
+      <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">🌙</button>
+      <button class="cart-btn" onclick="window.location='cart.html'">
+        ⊹ Cart <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="auth-container">
+    <div class="auth-ring"></div>
+    <div class="auth-card">
+      <h1 class="auth-title">Welcome Back</h1>
+      <p class="auth-sub">Sign in to your NOVA account</p>
+      <div class="form-error" id="formError" style="display:none"></div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter') handleLogin()"/>
+      </div>
+      <div class="form-footer-row">
+        <label class="checkbox-label"><input type="checkbox" id="remember"> Remember me</label>
+        <a href="#" class="forgot-link">Forgot password?</a>
+      </div>
+      <button class="btn-primary full-width" onclick="handleLogin()">Sign In</button>
+      <p class="auth-switch">Don't have an account? <a href="register.html">Register free</a></p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="../public/js/app.js"></script>
+  <script>
+    function handleLogin() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const err = document.getElementById('formError');
+      if (!email || !password) { err.textContent = 'Please fill in all fields.'; err.style.display='block'; return; }
+      const users = JSON.parse(localStorage.getItem('nova_users') || '[]');
+      const user = users.find(u => u.email === email && u.password === password);
+      if (user) {
+        localStorage.setItem('nova_current_user', JSON.stringify(user));
+        showToast(`Welcome back, ${user.name}!`, 'success');
+        setTimeout(() => window.location.href = 'index.html', 1000);
+      } else {
+        err.textContent = 'Invalid email or password. Try registering first.';
+        err.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

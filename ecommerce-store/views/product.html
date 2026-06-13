@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NOVA — Product</title>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="brand">NOVA</a>
+    <div class="nav-search">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput" placeholder="Search products…" autocomplete="off"
+          onkeydown="if(event.key==='Enter'&&this.value){window.location='index.html?q='+encodeURIComponent(this.value)}"/>
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="index.html">Shop</a>
+        <a href="login.html">Account</a>
+      </div>
+      <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">🌙</button>
+      <button class="cart-btn" onclick="window.location='cart.html'">
+        ⊹ Cart <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="breadcrumb">
+    <a href="index.html">Shop</a> <span>›</span> <span id="breadProduct">Product</span>
+  </div>
+
+  <section class="product-detail" id="productDetail"></section>
+
+  <section class="related-section">
+    <h3 class="section-title">You May Also Like</h3>
+    <div class="products-grid mini" id="relatedGrid"></div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+  <footer class="footer">
+    <span class="footer-brand">NOVA</span>
+    <p>© 2026 NOVA Store.</p>
+    <div class="footer-links"><a href="#">About</a><a href="#">Returns</a></div>
+  </footer>
+
+  <script src="../public/js/app.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = parseInt(params.get('id'));
+    const product = products.find(p => p.id === id);
+
+    if (product) {
+      document.title = `NOVA — ${product.name}`;
+      document.getElementById('breadProduct').textContent = product.name;
+      document.getElementById('productDetail').innerHTML = `
+        <div class="pd-image">
+          <div class="pd-img-block" style="background:${product.color}">
+            <span class="pd-emoji">${product.emoji}</span>
+          </div>
+          <div class="pd-badges">
+            <span class="badge">${product.category}</span>
+            ${product.stock < 10 ? '<span class="badge badge-warn">Low Stock</span>' : '<span class="badge badge-new">In Stock</span>'}
+          </div>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="imgUpload" accept="image/*"/>
+            <label for="imgUpload">
+              <span style="font-size:20px">📎</span>
+              <span>Upload your own photo</span>
+              <span style="font-size:10px;color:var(--ink-light)">JPG, PNG — max 5MB</span>
+            </label>
+            <img id="imgPreview" alt="Preview"/>
+          </div>
+        </div>
+        <div class="pd-info">
+          <h1 class="pd-name">${product.name}</h1>
+          <p class="pd-brand">by ${product.brand}</p>
+          <div class="pd-stars">${starHTML(product.rating)} <span>(${product.reviews} reviews)</span></div>
+          <p class="pd-price">$${product.price.toFixed(2)}</p>
+          <p class="pd-desc">${product.description}</p>
+          <div class="pd-meta">
+            <div class="meta-row"><span>SKU</span><span>#NV-${String(product.id).padStart(4,'0')}</span></div>
+            <div class="meta-row"><span>Stock</span><span>${product.stock} units available</span></div>
+            <div class="meta-row"><span>Category</span><span>${product.category}</span></div>
+            <div class="meta-row"><span>Brand</span><span>${product.brand}</span></div>
+          </div>
+          <div class="pd-qty-row">
+            <label>Qty</label>
+            <div class="qty-control">
+              <button onclick="changeQty(-1)">−</button>
+              <span id="qty">1</span>
+              <button onclick="changeQty(1)">+</button>
+            </div>
+          </div>
+          <div class="pd-actions">
+            <button class="btn-primary" onclick="addToCartFromDetail(${product.id})">Add to Cart</button>
+            <button class="btn-secondary" onclick="toggleWishlist(${product.id})" id="wishDetailBtn">
+              ${isWishlisted(product.id) ? '♥ Wishlisted' : '♡ Wishlist'}
+            </button>
+            <button class="btn-ghost" onclick="window.location='cart.html'">View Cart →</button>
+          </div>
+        </div>`;
+    } else {
+      document.getElementById('productDetail').innerHTML = '<p style="padding:48px;color:var(--ink-muted)">Product not found.</p>';
+    }
+
+    function changeQty(d) {
+      const el = document.getElementById('qty');
+      el.textContent = Math.max(1, parseInt(el.textContent) + d);
+    }
+
+    function addToCartFromDetail(id) {
+      const qty = parseInt(document.getElementById('qty').textContent);
+      for (let i = 0; i < qty; i++) addToCart(id);
+      showToast(`Added ${qty} × ${product.name} to cart`, 'success');
+    }
+
+    // Related products
+    if (product) {
+      const related = products.filter(p => p.category === product.category && p.id !== id).slice(0, 4);
+      renderProductCards(related, 'relatedGrid');
+    }
+  </script>
+</body>
+</html>

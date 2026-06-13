@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NOVA — Cart</title>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="brand">NOVA</a>
+    <div class="nav-search">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput" placeholder="Search products…" autocomplete="off"
+          onkeydown="if(event.key==='Enter'&&this.value){window.location='index.html?q='+encodeURIComponent(this.value)}"/>
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="nav-links"><a href="index.html">Shop</a><a href="login.html">Account</a></div>
+      <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">🌙</button>
+      <button class="cart-btn" onclick="window.location='cart.html'">
+        ⊹ Cart <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <h1 class="page-title">Your Cart</h1>
+    <a href="index.html" class="back-link">← Continue Shopping</a>
+  </div>
+
+  <div class="cart-layout">
+    <div class="cart-items" id="cartItems"></div>
+    <aside class="cart-summary">
+      <h3>Order Summary</h3>
+      <div class="free-ship-bar" id="freeShipBar">
+        <p id="freeShipMsg"></p>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+      <div class="summary-row"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+      <div class="summary-row"><span>Shipping</span><span id="shipping">$0.00</span></div>
+      <div class="summary-row"><span>Tax (8%)</span><span id="tax">$0.00</span></div>
+      <div class="summary-divider"></div>
+      <div class="summary-row total-row"><span>Total</span><span id="total">$0.00</span></div>
+      <button class="btn-primary full-width" onclick="window.location='checkout.html'">Proceed to Checkout →</button>
+      <button class="btn-ghost full-width" onclick="clearCartFn()">Clear Cart</button>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <footer class="footer">
+    <span class="footer-brand">NOVA</span>
+    <p>© 2026 NOVA Store.</p>
+    <div class="footer-links"><a href="#">About</a><a href="#">Returns</a></div>
+  </footer>
+
+  <script src="../public/js/app.js"></script>
+  <script>
+    function renderCart() {
+      const cart = getCart();
+      const container = document.getElementById('cartItems');
+      updateCartCount();
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="empty-cart">
+          <div class="empty-icon">◯</div>
+          <p>Your cart is empty.</p>
+          <a href="index.html" class="btn-primary">Start Shopping</a>
+        </div>`;
+        setTotals(0); return;
+      }
+      container.innerHTML = cart.map(item => {
+        const p = products.find(p => p.id === item.id);
+        if (!p) return '';
+        return `<div class="cart-item">
+          <div class="ci-image" style="background:${p.color}">${p.emoji}</div>
+          <div class="ci-info">
+            <a href="product.html?id=${p.id}" class="ci-name">${p.name}</a>
+            <p class="ci-brand">${p.brand}</p>
+            <p class="ci-price">$${p.price.toFixed(2)} each</p>
+          </div>
+          <div class="ci-controls">
+            <button onclick="updateQty(${p.id},-1)">−</button>
+            <span>${item.qty}</span>
+            <button onclick="updateQty(${p.id},1)">+</button>
+          </div>
+          <div class="ci-subtotal">$${(p.price*item.qty).toFixed(2)}</div>
+          <button class="ci-remove" onclick="removeItem(${p.id})" title="Remove">✕</button>
+        </div>`;
+      }).join('');
+      const sub = cart.reduce((s,i) => { const p=products.find(x=>x.id===i.id); return s+(p?p.price*i.qty:0); },0);
+      setTotals(sub);
+    }
+
+    function setTotals(sub) {
+      const FREE_SHIP = 100;
+      const shipping = sub === 0 ? 0 : sub >= FREE_SHIP ? 0 : 9.99;
+      const tax = sub * 0.08;
+      document.getElementById('subtotal').textContent = `$${sub.toFixed(2)}`;
+      document.getElementById('shipping').textContent = shipping === 0 && sub > 0 ? 'FREE' : `$${shipping.toFixed(2)}`;
+      document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+      document.getElementById('total').textContent = `$${(sub+shipping+tax).toFixed(2)}`;
+      // Progress bar
+      const pct = Math.min(100, (sub / FREE_SHIP) * 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      const msg = document.getElementById('freeShipMsg');
+      if (sub === 0) msg.textContent = `Spend $${FREE_SHIP} for free shipping`;
+      else if (sub >= FREE_SHIP) msg.textContent = '✓ You have free shipping!';
+      else msg.textContent = `$${(FREE_SHIP - sub).toFixed(2)} away from free shipping`;
+    }
+
+    function updateQty(id, delta) {
+      let cart = getCart();
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty = Math.max(1, item.qty + delta);
+      saveCart(cart); renderCart();
+    }
+    function removeItem(id) {
+      saveCart(getCart().filter(i => i.id !== id));
+      renderCart(); showToast('Item removed');
+    }
+    function clearCartFn() { saveCart([]); renderCart(); showToast('Cart cleared'); }
+
+    renderCart();
+  </script>
+</body>
+</html>
